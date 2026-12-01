@@ -9,21 +9,21 @@ window.EPS_AIDE={appli:'Gymnastique · Prof',bouton:false,publics:[
 <li>Chaque appel est daté (le jour du premier appel de la séance) et gardé : changer de séance ou corriger plus tard n’efface rien. Tout reste sur l’appareil, hors connexion, et part dans la sauvegarde. « Exporter l’appel » : CSV de tout l’historique de la classe.</li>
 <li><b>🙂 Bilan de fin de cours</b> (bouton en haut de l’écran Appel) : appréciation générale facultative de chaque élève — ☹ Pas bon, 🙁 Moyen, 🙂 Bien, 😃 Très bien. Un toucher, re-toucher pour l’enlever ou en choisir une autre. Gardée avec l’appel de la séance et dans le récapitulatif ; ce n’est ni une note ni une évaluation de compétence.</li>
 </ol>`},
-{t:'📷 QR du jour (niveaux ⚠️)',html:`<ol>
-<li>En gym, le QR du jour ne sert qu’aux niveaux ⚠️ : sans lui, un élève ne peut pas valider E un salto ou un niveau E/F de trampoline hors du cours. Aucun code à taper.</li>
-<li>Début de cours : <span class="bouton">▦ QR de démarrage</span>. Chaque groupe le scanne (« QR de la classe ») : la séance s’ouvre pendant 2 heures. Il apporte en même temps vos P et la liste à jour.</li>
+{t:'📷 QR du jour (à chaque cours)',html:`<ol>
+<li>Chaque groupe le scanne <b>à chaque cours</b> (il n’y a pas de QR par séance : c’est le même chaque fois). Sans lui, un élève ne peut pas valider E un niveau ⚠️ (salto, trampoline E/F). Aucun code à taper. Tant qu’il n’est pas scanné, un bandeau orange le rappelle en haut de « Ma fiche ».</li>
+<li>Début de cours : <span class="bouton">▦ QR du jour</span>. Chaque groupe le scanne : la séance s’ouvre pendant 2 heures. Il apporte en même temps vos P et la liste à jour.</li>
 <li>Option de la classe : « QR du jour obligatoire pour valider E à tous les niveaux ».</li>
 <li>Le QR ne vaut que ce jour-là. Pas d’écran en cours ? <b>🗓 QR pour un autre jour · imprimer</b>, d’avance. Aucune connexion nécessaire.</li>
 </ol>`},
 
 {t:'Mise en place (une fois par classe)',html:`<ol>
-<li><b>Premier cours</b> : Classe → « QR de la classe » → <b>🖨 Affiche du premier cours</b>. Une page A4 avec les deux QR (installer l’appli, entrer dans la classe) et les étapes : affichez-la, les groupes s’installent seuls. Ce QR ouvre aussi la séance, le jour même seulement.</li>
-<li><b>Réglages → Importer une liste Pronote</b> (xlsx, xls ou csv). Avec une colonne « Classe », plusieurs classes d’un coup.</li><li><b>Toutes les classes d’un coup</b> : le fichier fait par la page « Mes classes » du portail mon-EPS. <b>Élève arrivé en cours d’année</b> : collez « NOM Prénom » avec le nom de la classe → « Ajouter ces élèves ». Classe déjà présente : l’appli demande toujours « Ajouter » ou « Remplacer la liste ». Ensuite, faites rescanner le QR de démarrage.</li>
+<li><b>Premier cours</b> : Classe → « QR du jour » → <b>🖨 Affiche du premier cours</b>. Une page A4 avec les deux QR (installer l’appli, entrer dans la classe) et les étapes : affichez-la, les groupes s’installent seuls. Ce QR ouvre aussi la séance, le jour même seulement.</li>
+<li><b>Réglages → Importer une liste Pronote</b> (xlsx, xls ou csv). Avec une colonne « Classe », plusieurs classes d’un coup.</li><li><b>Toutes les classes d’un coup</b> : le fichier fait par la page « Mes classes » du portail mon-EPS. <b>Élève arrivé en cours d’année</b> : collez « NOM Prénom » avec le nom de la classe → « Ajouter ces élèves ». Classe déjà présente : l’appli demande toujours « Ajouter » ou « Remplacer la liste ». Ensuite, faites rescanner le QR du jour.</li>
 <li>Facultatif : <b>lien de dépôt Nuage</b> de la classe, et la case <b>barres asymétriques</b> (cachées par défaut).</li>
-<li><span class="bouton">▦ QR de démarrage</span> : chaque tablette le scanne (appli élève → « QR de la classe »).</li>
-</ol><p class="astuce">Le QR de la classe contient aussi les validations que vous connaissez : refaites-le scanner de temps en temps, il renvoie vos P sur les tablettes et permet à un groupe qui a oublié son code de retrouver ses niveaux.</p>`},
+<li><span class="bouton">▦ QR du jour</span> : chaque tablette le scanne (appli élève → « QR du jour »).</li>
+</ol><p class="astuce">Le QR du jour contient aussi les validations que vous connaissez : refaites-le scanner de temps en temps, il renvoie vos P sur les tablettes et permet à un groupe qui a oublié son code de retrouver ses niveaux.</p>`},
 {t:'Pendant le cours',html:`<ul>
-<li><b>Valider P devant l’élève</b> : il touche « 📲 Montrer au professeur » ; vous : À valider → <span class="bouton">📷 Valider un élève</span>, scannez son téléphone, <span class="bouton">✅ Valider P</span>. Votre écran affiche alors un QR de réponse signé : l’élève le scanne pour voir son P. Pressé ? Fermez : le P compte déjà, il descendra avec le QR de la classe. <b>Seuls les P enregistrés dans votre outil comptent</b>, un téléphone ne peut pas en créer.</li>
+<li><b>Valider P devant l’élève</b> : il touche « 📲 Montrer au professeur » ; vous : À valider → <span class="bouton">📷 Valider un élève</span>, scannez son téléphone, <span class="bouton">✅ Valider P</span>. Votre écran affiche alors un QR de réponse signé : l’élève le scanne pour voir son P. Pressé ? Fermez : le P compte déjà, il descendra avec le QR du jour. <b>Seuls les P enregistrés dans votre outil comptent</b>, un téléphone ne peut pas en créer.</li>
 <li><b>À valider</b> : les niveaux validés E par un camarade, pas encore P. Choisissez l’atelier où vous êtes (tour de gymnase), regardez l’élève, <span class="bouton">Valider P</span>. ⚡ = rafale de validations E (4 en moins de 10 min) : allez voir.</li>
 <li><span class="bouton">🔄 Rotation des ateliers</span> (onglet Classe) : nombre de groupes, minutes par atelier, ateliers ouverts. Grand affichage avec compte à rebours et bip ; le QR de rotation affiche l’atelier en cours sur chaque tablette.</li>
 <li><b>Par atelier</b> (onglet Classe) : qui est à quel niveau, 🎯 objectifs du jour, et les <b>critères les plus ratés</b> signalés par les observateurs.</li>
@@ -31,7 +31,7 @@ window.EPS_AIDE={appli:'Gymnastique · Prof',bouton:false,publics:[
 {t:'Code secret oublié par un groupe',html:`<ul>
 <li>Le groupe touche son carnet, puis <b>Code oublié ?</b> : un QR s’affiche.</li>
 <li>Vous le scannez avec n’importe quel scanner de l’outil (<span class="bouton">📷 Valider un élève</span> ou <b>Recevoir → Scanner</b>) : le code à 4 chiffres s’affiche en grand. Dites-le au groupe.</li>
-<li>Fonctionne pour les groupes qui ont scanné le QR de la classe (version de novembre 2026) puis tapé leur code au moins une fois. La clé qui lit les codes est dans votre outil : gardez une sauvegarde à jour.</li>
+<li>Fonctionne pour les groupes qui ont scanné le QR du jour (version de novembre 2026) puis tapé leur code au moins une fois. La clé qui lit les codes est dans votre outil : gardez une sauvegarde à jour.</li>
 </ul>`},
 {t:'Fin du cours : recevoir',html:`<ul>
 <li><b>Recevoir → Scanner</b> : la caméra reste ouverte, scannez les QR des groupes à la suite.</li>

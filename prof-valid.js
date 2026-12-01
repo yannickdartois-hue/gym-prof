@@ -54,7 +54,7 @@ function ouvrirDemande(o){
     r.s=await SIGNE.signer(msgSigne(r));
     let svg;try{svg=GQR.svgQR(await GQR.encoder(r))}catch(e){svg='<p class="alerte">QR impossible.</p>'}
     d.querySelector('.fen').innerHTML=`<h2>${o.x==='d'?'🔓 Niveau ouvert':'✅ Validé P'} · ${esc(o.n)} · ${o.k}</h2>
-      <p class="small">C’est enregistré dans votre outil. Pour que l’élève le voie tout de suite : il touche <b>« Scanner la réponse du prof »</b> et vise ce QR. Pas le temps ? Fermez : ça arrivera avec le QR de la classe.</p>
+      <p class="small">C’est enregistré dans votre outil. Pour que l’élève le voie tout de suite : il touche <b>« Scanner la réponse du prof »</b> et vise ce QR. Pas le temps ? Fermez : ça arrivera avec le QR du jour.</p>
       <div class="qrbox" style="max-width:320px;margin:auto">${svg}</div>
       <div class="rangee" style="justify-content:space-between;margin-top:12px"><button class="bt" type="button" data-r="fin">Fermer</button><button class="bt act" type="button" data-r="suite">📷 Élève suivant</button></div>`;
     d.querySelector('[data-r="fin"]').onclick=()=>d.remove();

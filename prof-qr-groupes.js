@@ -1,7 +1,7 @@
 /* =====================================================================
-   prof-qr-groupes.js — v1.1 : les groupes voyagent dans le QR de démarrage
+   prof-qr-groupes.js — v1.1 : les groupes voyagent dans le QR du jour
    (chargé après prof-groupes.js ; prof.js n'est pas modifié)
-   Le QR de la classe (t:'C') reçoit en plus g = {numéro: [rangs dans la liste l]}.
+   Le QR du jour (t:'C') reçoit en plus g = {numéro: [rangs dans la liste l]}.
    Sur une nouvelle tablette, l'appli élève coche d'avance les noms du groupe
    quand il choisit son numéro. Seuls des rangs voyagent : les noms sont déjà dans l.
    ===================================================================== */

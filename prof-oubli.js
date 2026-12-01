@@ -3,7 +3,7 @@
    ---------------------------------------------------------------------
    - Une paire de clés ECDH P-256 est créée dans l'outil (DB.oubli) ; la
      clé privée ne quitte pas l'appareil (elle voyage seulement dans la
-     sauvegarde de l'outil). La clé publique part dans le QR de la classe
+     sauvegarde de l'outil). La clé publique part dans le QR du jour
      (champ ek), ajoutée ici sans modifier prof.js.
    - Le téléphone d'un groupe y range son code, chiffré pour cette clé.
    - « Code oublié ? » sur le téléphone affiche un QR (t:'O') : n'importe
@@ -31,7 +31,7 @@ const OUBLI={
     if(!/^gym\|\d{4}$/.test(t))throw 0;return t.slice(4);
   }
 };
-/* La clé publique dans le QR de la classe */
+/* La clé publique dans le QR du jour */
 const _enc=GQR.encoder;
 GQR.encoder=async function(o){
   if(o&&o.a==='GYM'&&o.t==='C'&&!o.ek&&!(typeof DEMO!=='undefined'&&DEMO))o=Object.assign({},o,{ek:(await OUBLI.cles()).pub});

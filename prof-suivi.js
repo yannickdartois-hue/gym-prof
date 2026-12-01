@@ -138,7 +138,7 @@ async function afficherRotation(){
   const d=document.createElement('div');d.className='voile';d.id='rotation';
   d.innerHTML=`<div class="fen" style="max-width:900px"><div class="rangee" style="justify-content:space-between"><h2 style="margin:0">🔄 Rotation · ${esc(R.c)}</h2><span id="rot-temps" class="rot-temps"></span></div>
    <div id="rot-grille" class="rot-grille"></div>
-   <details><summary class="small" style="min-height:44px;font-weight:700">▦ QR pour les tablettes (appli élève → « QR de la classe »)</summary><div class="qrbox" style="max-width:300px">${svg}</div></details>
+   <details><summary class="small" style="min-height:44px;font-weight:700">▦ QR pour les tablettes (appli élève → « QR du jour »)</summary><div class="qrbox" style="max-width:300px">${svg}</div></details>
    <div class="rangee" style="margin-top:10px;justify-content:space-between"><button class="bt danger" type="button" data-act="rot-stop">Arrêter la rotation</button><button class="bt noir" type="button" onclick="fermerRotation()">Fermer (la rotation continue)</button></div></div>`;
   document.body.appendChild(d);
   let dernier=-2;
