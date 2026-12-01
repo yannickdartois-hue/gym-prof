@@ -13,7 +13,7 @@ window.EPS_AIDE={appli:'Gymnastique · Prof',bouton:false,publics:[
 <li>Chaque groupe le scanne <b>à chaque cours</b> (il n’y a pas de QR par séance : c’est le même chaque fois). Sans lui, un élève ne peut pas valider E un niveau ⚠️ (salto, trampoline E/F). Aucun code à taper. Tant qu’il n’est pas scanné, un bandeau orange le rappelle en haut de « Ma fiche ».</li>
 <li>Début de cours : <span class="bouton">▦ QR du jour</span>. Chaque groupe le scanne : la séance s’ouvre pendant 2 heures. Il apporte en même temps vos P et la liste à jour.</li>
 <li>Option de la classe : « QR du jour obligatoire pour valider E à tous les niveaux ».</li>
-<li>Le QR ne vaut que ce jour-là. Pas d’écran en cours ? <b>🗓 QR pour un autre jour · imprimer</b>, d’avance. Aucune connexion nécessaire.</li>
+<li>Le QR ne vaut que ce jour-là. Pas d’écran en cours ? <b>▦ QR du jour en grand · 🖨 imprimer</b>, d’avance. Aucune connexion nécessaire.</li>
 </ol>`},
 
 {t:'Mise en place (une fois par classe)',html:`<ol>
