@@ -47,7 +47,7 @@ function deV2(o){if(!o||o.v!==2||!Array.isArray(o.el))return o;
 const MORCEAUX={};
 async function lireTexteGroupe(t){t=String(t||'').trim();const m=/^GYMQ:([a-z0-9]+):(\d+)\/(\d+):(.*)$/.exec(t);
   if(!m)return GQR.decoder(t);const M=MORCEAUX[m[1]]=MORCEAUX[m[1]]||{n:+m[3],p:{}};M.p[+m[2]]=m[4];const nb=Object.keys(M.p).length;
-  if(nb<M.n)return {partiel:`QR ${nb} sur ${M.n} lu : montrez le suivant.`};delete MORCEAUX[m[1]];return GQR.decoder(Array.from({length:M.n},(_,i)=>M.p[i+1]).join(''))}
+  if(nb<M.n){const L=[];for(let k=1;k<=M.n;k++)L.push('QR '+k+'/'+M.n+(M.p[k]!=null?' ✓':' : en attente'));return {partiel:'… '+L.join(' · ')+'. Montrez le QR qui manque.'}}delete MORCEAUX[m[1]];window.QR_MULTI=true;return GQR.decoder(Array.from({length:M.n},(_,i)=>M.p[i+1]).join(''))}
 function importerObjet(o,source){
   o=deV2(o);
   if(!o||o.a!=='GYM'||o.t!=='G')throw new Error('Ce n’est pas une fiche de groupe gym.');
