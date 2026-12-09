@@ -170,7 +170,7 @@ async function qrDemarrage(c,cjForce,svgSeul){
   const pv={};elevesClasse(c).forEach(x=>{const ch=chaineEleve(x.E);if(/[epd]/.test(ch))pv[x.nom]=ch});
   /* 09/12/2026 : le QR du jour s'affiche TOUJOURS. S'il est trop chargé (validations P, longue liste), on retire d'abord les P,
      puis la liste : la séance du jour s'ouvre quand même (avant : « Liste trop longue », pas de QR du jour du tout). */
-  const o={a:'GYM',v:1,t:'C',c,l:L.eleves,u:L.lien||'',pk:(await SIGNE.cles()).pub,pin:DB.pin||'',b:L.barres?1:0,li:L.liaisons?1:0,tc:L.tc?1:0,cc:L.cc,cj:cjForce||await EPSCode.cjDuJour('gyp',c,L.cc,'G'),pv,ts:Math.round(Date.now()/1000)};
+  const o={a:'GYM',v:1,t:'C',c,l:L.eleves,u:L.lien||'',pk:(await SIGNE.cles()).pub,b:L.barres?1:0,li:L.liaisons?1:0,tc:L.tc?1:0,cc:L.cc,cj:cjForce||await EPSCode.cjDuJour('gyp',c,L.cc,'G'),pv,ts:Math.round(Date.now()/1000)};
   let svg='',reduit='';
   for(const retire of [[],['pv'],['pv','l','u']]){retire.forEach(k=>delete o[k]);try{svg=GQR.svgQR(await GQR.encoder(o));reduit=retire.length?(retire.includes('l')?'sans la liste ni les P':'sans les validations P'):'';break}catch(e){}}
   if(!svg)svg='<p class="alerte">QR impossible.</p>';
