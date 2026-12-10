@@ -113,7 +113,7 @@ function lireLignes(rows,classeDefaut){
     else if(iEl>=0)n=decouperNom(r[iEl]);
     else if(hi<0)n=decouperNom(r[0]);
     if(!n||/^(total|effectif)/i.test(n))return;
-    const c=classeDefaut||(iCl>=0&&r[iCl]);if(!c)return; /* nom écrit = groupe : remplace la classe Pronote (groupes de Terminale) */
+    const c=classeDefaut||(iCl>=0&&r[iCl]);if(!c)return;if(classeDefaut&&iCl>=0&&r[iCl]&&window.EPSCours&&EPSCours.pronoteNote)EPSCours.pronoteNote(classeDefaut,n.trim(),r[iCl]); /* nom écrit = groupe : remplace la classe Pronote (groupes de Terminale) */
     (out[c]=out[c]||new Set()).add(n.trim());
   });
   return out;
@@ -164,7 +164,9 @@ async function importerListe(files,texte,classeDefaut){
 }
 function chaineEleve(E){return GYM.ateliers.map(a=>NIVS.map(n=>{const v=E.v[a.n+n]||{};return v.p?'p':v.e?'e':v.deb?'d':'0'}).join('')).join('')}
 async function empreinte(code){const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('gym-prof|'+code));return [...new Uint8Array(h)].map(b=>b.toString(16).padStart(2,'0')).join('').slice(0,24)}
-async function qrDemarrage(c,cjForce,svgSeul){
+/* 11/12/2026 : QR du cours léger par défaut (sans liste, lien ni validations P : bien plus facile à lire) ;
+   QR d'inscription complet au choix et sur l'affiche du premier cours. */
+async function qrDemarrage(c,cjForce,svgSeul,complet){
   const L=DB.classes[c]=DB.classes[c]||{eleves:elevesClasse(c).map(x=>x.nom),lien:'',barres:false};if(!L.cc){L.cc=EPSCode.nouvelleCle();sauver()}
   // validations connues par élève (6 ateliers × 6 niveaux : 0, e, p, d) — seules les lignes non vides
   const pv={};elevesClasse(c).forEach(x=>{const ch=chaineEleve(x.E);if(/[epd]/.test(ch))pv[x.nom]=ch});
@@ -172,16 +174,19 @@ async function qrDemarrage(c,cjForce,svgSeul){
      puis la liste : la séance du jour s'ouvre quand même (avant : « Liste trop longue », pas de QR du jour du tout). */
   const o={a:'GYM',v:1,t:'C',c,l:L.eleves,u:L.lien||'',pk:(await SIGNE.cles()).pub,b:L.barres?1:0,li:L.liaisons?1:0,tc:L.tc?1:0,cc:L.cc,cj:cjForce||await EPSCode.cjDuJour('gyp',c,L.cc,'G'),pv,ts:Math.round(Date.now()/1000)};
   let svg='',reduit='';
+  if(!complet&&window.EPSCours&&EPSCours.leger){const o2=EPSCours.leger(o,['pv','pk']);Object.keys(o).forEach(k=>delete o[k]);Object.assign(o,o2)}
   for(const retire of [[],['pv'],['pv','l','u']]){retire.forEach(k=>delete o[k]);try{svg=GQR.svgQR(await GQR.encoder(o));reduit=retire.length?(retire.includes('l')?'sans la liste ni les P':'sans les validations P'):'';break}catch(e){}}
   if(!svg)svg='<p class="alerte">QR impossible.</p>';
   if(reduit)svg+=`<p class="small muted" style="text-align:center">QR allégé (${reduit}) : il ouvre bien la séance du jour.</p>`;
   if(svgSeul)return svg;
   const d=document.createElement('div');d.className='voile';
   d.innerHTML=`<div class="fen" style="max-width:640px"><h2>Classe ${esc(c)} · gymnastique</h2><p>À scanner par chaque groupe <b>au début du cours</b>, en ouvrant son carnet : la séance s’ouvre pour la journée. Une tablette ne lit pas le QR ? Elle propose « Code du professeur » : tapez votre code.</p><p class="small" style="background:#fff7ed;border-left:6px solid #ea580c;padding:6px 10px;border-radius:8px">🎬 <b>Au premier cours</b> : faites télécharger les vidéos avec le Wi-Fi du lycée (Accueil de l’appli élève → « Télécharger les vidéos », environ 90 Mo). Sinon certaines ne se chargeront pas au gymnase.</p><p class="small muted">Le QR contient aussi vos validations P : elles s’ajoutent sur les tablettes, et un groupe qui a oublié son code retrouve ses niveaux en recréant son carnet avec la liste de la classe.</p><div class="qrbox">${svg}</div><button class="bt noir" type="button" style="margin-top:12px">Fermer</button></div>`;
+  if(window.EPSCours&&EPSCours.boutonQR){const z=document.createElement('div');z.innerHTML=EPSCours.boutonQR(c,complet);d.querySelector('.fen').appendChild(z)}
   d.querySelector('button').onclick=()=>d.remove();document.body.appendChild(d);
-  const bA=document.createElement('button');bA.className='bt act';bA.type='button';bA.textContent='🖨 Affiche du premier cours (A4)';bA.style.marginTop='10px';bA.onclick=()=>afficheCours(c,svg);d.querySelector('.fen').appendChild(bA);
+  const bA=document.createElement('button');bA.className='bt act';bA.type='button';bA.textContent='🖨 Affiche du premier cours (A4)';bA.style.marginTop='10px';bA.onclick=async()=>afficheCours(c,complet?svg:await qrDemarrage(c,undefined,true,true));d.querySelector('.fen').appendChild(bA);
   const bP=document.createElement('button');bP.className='bt';bP.type='button';bP.textContent='▦ QR du jour en grand · 🖨 imprimer';bP.style.margin='10px 0 0 8px';bP.onclick=()=>EPSCode.preparer({app:'gyp',classe:c,cle:L.cc,titre:'Gymnastique',seances:[{v:'G',n:'Gym'}],qr:cj=>qrDemarrage(c,cj,true)});d.querySelector('.fen').appendChild(bP);
 }
+if(window.EPSCours&&EPSCours.surQR)EPSCours.surQR((c,complet)=>qrDemarrage(c,undefined,false,complet));
 /* Affiche A4 : QR de l'appli (appareil photo) + QR du jour (dans l'appli), avec les étapes */
 function afficheCours(c,svgClasse){const URL_APP='https://yannickdartois-hue.github.io/gym-eleves/';
   const a=document.createElement('div');a.id='affiche';
@@ -514,11 +519,12 @@ function vClasses(){
   return `<h2>Réglages</h2>
   <section class="carte"><h3>🔐 Validation P</h3><p class="small muted">Plus aucun code à taper sur les téléphones. L’élève touche « Montrer au professeur » : vous scannez son QR (À valider → <b>📷 Valider un élève</b>), vous validez, puis il scanne votre réponse. Elle est signée par une clé qui reste sur cet iPad : un élève ne peut pas fabriquer de P. Seuls les P enregistrés ici comptent dans la note. Gardez une sauvegarde de l’outil (la clé est dedans).</p></section>
   <section class="carte"><h3>Importer une liste Pronote</h3><p class="small muted">Pronote : liste des élèves → Exporter (xlsx, xls ou csv). Avec une colonne « Classe », plusieurs classes d’un coup. Sinon écrivez la classe d’abord.</p>
-  <label class="small"><b>Classe ou groupe</b> (rempli : remplace la classe Pronote du fichier, ex. groupe de Terminale)</label><input id="cl-nom" type="text" placeholder="ex. 1G3">
+  <label class="small"><b>Nom du groupe</b> (Terminale, ex. Term13h — vide en Seconde : chaque élève garde aussi sa classe Pronote du fichier)</label><input id="cl-nom" type="text" placeholder="ex. 1G3">
   <div class="rangee" style="margin-top:10px"><label class="bt noir" for="cl-fic">Choisir le fichier Pronote</label><input id="cl-fic" type="file" accept=".xlsx,.xls,.csv,.ods,.txt" hidden multiple></div>
   <label class="small" for="cl-txt" style="display:block;margin-top:10px"><b>Ou coller la liste</b> (un élève par ligne, « NOM Prénom ») — pratique pour un élève arrivé en cours d’année</label><textarea id="cl-txt" rows="3" style="width:100%;box-sizing:border-box;font:inherit" placeholder="DUPONT Marie"></textarea>
   <div class="rangee" style="margin-top:8px"><button class="bt" type="button" data-act="clcoller">Importer la liste collée</button></div></section>
   ${C.map(c=>{const L=DB.classes[c];return `<section class="carte"><h3>${esc(c)} · ${L.eleves.length} élèves</h3>
+   ${window.EPSCours&&EPSCours.pronoteResume?EPSCours.pronoteResume(c):''}${window.EPSCours&&EPSCours.pronoteTag&&EPSCours.pronoteResume(c)?`<details><summary class="small">Voir la liste</summary><ol class="small">${L.eleves.map(n=>`<li>${esc(n)}${EPSCours.pronoteTag(c,n)}</li>`).join('')}</ol></details>`:''}
    <label class="small"><b>Lien de dépôt Nuage</b> (facultatif, « Demande de fichier »)</label><input type="text" data-lien="${esc(c)}" value="${esc(L.lien||'')}" placeholder="https://nuage…">
    <label class="coche"><input type="checkbox" data-barres="${esc(c)}" ${L.barres?'checked':''}> Afficher les barres asymétriques aux élèves</label>
    <label class="coche"><input type="checkbox" data-liaisons="${esc(c)}" ${L.liaisons?'checked':''}> Afficher les éléments de liaison aux élèves <span class="small muted">(cachés en début de cycle)</span></label>
@@ -530,9 +536,10 @@ function vClasses(){
 }
 function exportCSV(){
   const c=DB.classe,L=elevesClasse(c);
-  const lignes=[['Nom','Classe',...GYM.ateliers.flatMap(a=>['A'+a.n+' '+a.court+' (P)','A'+a.n+' (E)']),'Nb niveaux P','Items /16','Participation /4','Note /20','Observations','À vérifier']];
+  let lignes=[['Nom','Classe',...GYM.ateliers.flatMap(a=>['A'+a.n+' '+a.court+' (P)','A'+a.n+' (E)']),'Nb niveaux P','Items /16','Participation /4','Note /20','Observations','À vérifier']];
   const v2=n=>n==null?'Disp':String(n).replace('.',',');
   L.forEach(x=>{const N=note(x.E,c);lignes.push([x.nom,c,...GYM.ateliers.flatMap(a=>[meilleur(x.E,a.n,'p'),meilleur(x.E,a.n,'e')]),Object.values(x.E.v).filter(v=>v.p).length,v2(N.items),v2(N.part)+(N.partAuto?' (auto)':''),v2(N.total),observations(x.E,c),[rafale(x.E)?'rafale de E':'',x.E.st==='ip'?'inapte partiel (ateliers '+(x.E.excl||[]).join(', ')+' non évalués)':x.E.st==='disp'?'dispensé':''].filter(Boolean).join(' · ')])});
+  lignes=window.EPSCours&&EPSCours.colPronote?EPSCours.colPronote(lignes):lignes;
   const txt='﻿'+lignes.map(r=>r.map(v=>/[;"\n]/.test(String(v))?'"'+String(v).replace(/"/g,'""')+'"':v).join(';')).join('\r\n');
   telecharger('gym_'+c+'_niveaux.csv',txt,'text/csv');
 }
