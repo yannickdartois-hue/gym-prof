@@ -461,9 +461,9 @@ document.addEventListener('click',e=>{
 
 function vTableau(){
   if(!DB.classe)return `<h2>Bienvenue</h2>${AVT('prof','Bienvenue ! Commence par importer la liste Pronote de ta classe.')}<p class="carte">Commencez par importer une liste Pronote (onglet Réglages), puis montrez le QR du jour aux tablettes.</p>${carteDemo()}`;
-  const L=elevesClasse(DB.classe);
+  const L=elevesClasse(DB.classe);const CC=`${window.EPSCours&&DB.classe?EPSCours.carteCours('Cours du jour · '+DB.classe,[['data-act="qrclasse" data-v="'+esc(DB.classe)+'"','▦ QR du jour','à afficher en arrivant','bt act'],['data-act="vue" data-v="appel"','📋 Appel','absents et inaptes','bt'],['data-act="scan"','📷 Scanner les QR','en fin de cours','bt noir']]):''}`;
   const nAuj=L.filter(x=>!x.horsListe&&recuEtat(x.E)==='auj').length,nTot=L.filter(x=>!x.horsListe).length;
-  return `<h2>Classe ${esc(DB.classe)}</h2><p class="suivi"><span class="pst auj"></span><b>${nAuj} / ${nTot}</b> reçus aujourd’hui <span class="pst avant"></span>un autre jour <span class="pst non"></span>pas encore reçu</p>
+  return `${CC}<h2>Classe ${esc(DB.classe)}</h2><p class="suivi"><span class="pst auj"></span><b>${nAuj} / ${nTot}</b> reçus aujourd’hui <span class="pst avant"></span>un autre jour <span class="pst non"></span>pas encore reçu</p>
   <p class="small muted">Lettre = meilleur niveau validé <b>P</b> par atelier · petite lettre en pointillés = niveau plus haut validé seulement <b>E</b> par un camarade (à confirmer). Touchez un élève pour sa fiche.</p>
   ${basculeVue()}${cahierLien()}
   <div class="rangee"><button class="bt mini" type="button" data-act="qrclasse">▦ QR du jour</button><button class="bt mini" type="button" data-act="rotation">🔄 Rotation des ateliers</button><button class="bt mini" type="button" data-act="csv">⬇ Export CSV (note)</button><button class="bt mini" type="button" data-act="pronote">📋 Notes pour Pronote</button><button class="bt mini" type="button" data-act="imprimer">🖨 Imprimer</button></div>
