@@ -39,7 +39,7 @@ GQR.encoder=async function(o){
 };
 /* Tous les scanners de l'outil reconnaissent le QR « code oublié » */
 function montrer(noms,classe,code){
-  const d=document.createElement('div');d.className='voile';
+  const d=document.createElement('div');d.className='voile';d.style.zIndex='60';d.style.alignItems='center'; /* au-dessus de la fenêtre du scanner (z-index 40) */
   d.innerHTML=`<div class="fen" style="max-width:460px;text-align:center"><p class="small muted">${esc(classe||'')} · code oublié</p>
     <h2 style="margin:4px 0">${esc((noms||[]).join(', ')||'Groupe')}</h2>
     <p style="font-size:64px;font-weight:800;letter-spacing:.15em;margin:10px 0">${code}</p>
