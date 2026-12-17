@@ -148,6 +148,10 @@ table.tab{width:100%;border-collapse:collapse;background:var(--craie);border-rad
 table.tab th,table.tab td{padding:8px 6px;border-bottom:1px solid var(--trait);text-align:center;font-size:16px}
 table.tab th{background:var(--act);color:#fff;font:800 18px/1.1 var(--d)}
 table.tab tbody tr{cursor:pointer}table.tab tbody tr:hover{background:var(--act-pale)}
+/* 17/12/2026 : nom de l'élève en bouton bien visible (ouvre sa fiche) */
+.nomb{display:inline-flex;align-items:center;gap:6px;min-height:44px;margin-left:4px;padding:6px 12px;border-radius:12px;border:2px solid var(--act);background:var(--act-pale);color:var(--encre);font:700 17px var(--t);cursor:pointer;text-align:left}.nomb span{font-size:22px;line-height:1;color:var(--act)}.nomb:hover{background:#fff}
+.consigne-fiche{background:var(--act-pale);border-left:6px solid var(--act);border-radius:10px;padding:8px 12px;margin:8px 0;font-size:17px}
+@media print{.nomb{border:0;background:none;padding:0;min-height:0}.nomb span,.consigne-fiche{display:none}}
 .eseul{display:inline-flex;align-items:center;gap:3px;vertical-align:middle;margin-left:4px}.eseul .L{width:28px;height:28px;font-size:16px;border-radius:8px;outline:2px dashed #1c2128;outline-offset:1px}.eseul small{font:800 13px var(--d);color:var(--repere)}
 .qui button[style]{border-color:var(--at);border-width:3px}.qui button.ici[style]{background:var(--at);color:var(--at-t);border-color:var(--at)}
 .rate{margin:10px 0}.rate>b{display:flex;align-items:center;gap:8px}
