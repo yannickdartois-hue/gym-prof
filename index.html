@@ -177,6 +177,26 @@ input[type=number],input[type=date]{min-height:48px;padding:6px 10px;border-radi
  #affiche h1{font-size:22pt;margin:0 0 10mm}#affiche .aff2{display:grid;grid-template-columns:1fr 1fr;gap:10mm}#affiche h2{font-size:18pt;margin:0 0 4mm}
  #affiche .qrblanc{width:75mm;margin:0 auto 4mm}#affiche ol{padding-left:6mm}#affiche li{margin:2mm 0}#affiche .pied{margin-top:8mm;font-size:11pt}
  @page{size:A4 landscape;margin:12mm}}
+/* 17/12/2026 : fiche élève en onglets (modèle musculation), un seul code couleur */
+.fnav{margin-bottom:10px}.fhead{border-radius:14px;padding:14px 16px;margin:-4px -4px 12px;color:#fff;background:var(--act)}.fhead h2{margin:0;color:#fff}.fhead .gav-pf,.fhead .gav-pf *{color:#1c2128;opacity:1}.fhead .gav-pf{margin:8px 0}.fhead span{font-weight:700;opacity:.95}
+.ftabs{display:flex;gap:6px;flex-wrap:wrap}.ftabs button{flex:1 1 auto;min-height:52px;border-radius:12px;border:2px solid var(--trait);background:#fff;font:800 17px var(--d);cursor:pointer;padding:6px 10px;color:var(--encre)}
+.ftabs button.ici{background:var(--act);border-color:var(--act);color:#fff}.badge{display:inline-grid;place-items:center;min-width:24px;height:24px;border-radius:999px;background:#b42318;color:#fff;font-size:14px;padding:0 6px}
+.gpane{display:none}.t-syn .p-syn,.t-ateliers .p-ateliers,.t-jours .p-jours,.t-obs .p-obs,.t-note .p-note{display:block}
+.averif .av{display:flex;width:100%;justify-content:space-between;align-items:center;gap:10px;text-align:left;min-height:48px;margin:6px 0;padding:8px 12px;border-radius:12px;border:0;font:700 16px var(--t);cursor:pointer}
+.averif .av.ko{background:#fee2e2;color:#7f1d1d}.averif .av.mi{background:#fef3c7;color:#7c2d12}.averif .av b{font-size:24px}.averif.rien h3{color:#15803d;margin:0}
+.fblocs{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-bottom:10px}.fbloc{border-radius:14px;padding:10px 12px;border:1px solid var(--trait);border-top:6px solid var(--act);background:#fff}.fbloc h3{margin:0 0 8px;font-size:16px;color:var(--act-fonce)}
+.fitems{display:flex;flex-direction:column;gap:6px}.fit{display:flex;justify-content:space-between;gap:10px;align-items:baseline;background:#f3f5f8;border-radius:10px;padding:7px 10px;color:#14181f}.fit span{font-weight:700;color:#475569}.fit b{text-align:right}.fit b .cls{display:block;font:600 13px var(--t);color:#5b6470}
+.fit.h3{background:#bbf7d0}.fit.h2{background:#e2f5d3}.fit.h1{background:#fde7b0}.fit.h0{background:#fecaca}
+.tg{display:inline-block;margin:2px 4px 2px 0;font-size:14px;font-weight:700;border-radius:999px;padding:3px 10px;background:#eef1f4;color:#334155}.tg.ok{background:#dcfce7;color:#14532d}.tg.mi{background:#fef3c7;color:#7c2d12}.kot{color:#b42318;font-weight:700}
+.g6{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}.g6c{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 6px;border-radius:14px;border:3px solid var(--at,#dde2e8);background:#fff;cursor:pointer;min-height:110px}
+.g6n{font-weight:800;font-size:15px;text-align:center}.g6c .L{width:52px;height:52px;font-size:30px}.g6v{background:#eef1f4;color:#5b6470}
+.ga-l{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;position:sticky;top:0;background:#fff;padding:6px 0;z-index:2}.ga-b{position:relative;min-width:86px;min-height:56px;border-radius:12px;border:3px solid var(--at,#dde2e8);background:#fff;font:800 20px var(--d);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ga-b small{font:700 12px var(--t)}.ga-b.ici{background:var(--at);color:var(--at-t)}.ga-b i{position:absolute;top:-8px;right:-6px;font-style:normal;background:#b42318;color:#fff;border-radius:999px;font-size:12px;padding:1px 6px}
+.ga-p{display:none}.ga-p.ici{display:block}
+.jr{display:grid;grid-template-columns:120px 1fr;gap:10px;padding:8px 0;border-top:1px solid var(--trait)}.jr-d{font-weight:800}.jr-l div{margin:3px 0}
+.tab-o{width:100%;border-collapse:collapse}.tab-o th,.tab-o td{text-align:left;padding:6px;border-top:1px solid var(--trait);font-size:16px;vertical-align:middle}
+@media (max-width:560px){.jr{grid-template-columns:1fr}.g6{grid-template-columns:repeat(3,1fr)}.g6n{font-size:13px}}
+@media print{.gfiche .p-syn{display:block!important}.gfiche .p-ateliers,.gfiche .p-jours,.gfiche .p-obs,.gfiche .p-note,.averif .av b{display:none!important}.fhead,.fit,.averif .av,.g6c,.L,.tg{-webkit-print-color-adjust:exact;print-color-adjust:exact}.carte{break-inside:avoid}}
 </style>
 <link rel="stylesheet" href="eps-charte-v1.css">
 <style>/* Charte v1 : couleur de la gym (à valider) */ :root{--act:#0f766e;--act-fonce:#0b4f4a;--act-pale:#dff2ef}</style>

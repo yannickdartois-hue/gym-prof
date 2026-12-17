@@ -476,28 +476,92 @@ function vTableau(){
   <tbody>${L.map(x=>{const N=note(x.E,DB.classe);return `<tr data-act="eleve" data-v="${esc(x.k)}"><td style="text-align:left">${pastille(x.E)}<button type="button" class="nomb" data-act="eleve" data-v="${esc(x.k)}">${esc(x.nom)} <span aria-hidden="true">›</span></button>${rafale(x.E)?' <span title="Plusieurs validations E en quelques minutes : à vérifier">⚡</span>':''}${x.horsListe?' <span class="small muted">(hors liste)</span>':''}${x.E.st==='disp'?' <span class="small muted">(dispensé)</span>':x.E.st==='ip'?' <span class="small muted">(inapte partiel)</span>':''}${x.E.maj?`<br><span class="small muted">reçu ${dateFr(x.E.maj)}</span>`:''}</td>${GYM.ateliers.map(a=>cellule(x.E,a.n)).join('')}<td>${fmt(N.items)}</td><td>${fmt(N.part)}${N.partAuto?'<sup title="proposée par l’appli">*</sup>':''}</td><td><b>${fmt(N.total)}</b></td></tr>`}).join('')}</tbody></table></div>
   <p class="small muted">⚡ = au moins ${RAFALE.n} validations E en moins de ${RAFALE.min} min : allez voir. * = participation proposée par l’appli (observations justes : E confirmés ensuite par votre P), à confirmer dans la fiche de l’élève. Barème : onglet Réglages.</p>`;
 }
+/* 17/12/2026 : fiche élève en onglets (sur le modèle de la musculation) — Synthèse (À vérifier en tête), Ateliers (un à la fois,
+   validation P comme avant), Jour par jour, Observations, Note. Les niveaux, critères et règles de note ne changent pas. */
+function gAverif(E,c){const A=[],AT=ateliersNotes(E);
+  const att=[];AT.forEach(a=>NIVS.forEach(n=>{if(etat(E,a.n+n)==='e')att.push(a.n+n)}));
+  if(att.length)A.push(['ko',`${att.length} niveau${att.length>1?'x':''} validé${att.length>1?'s':''} E en attente de votre P (${att.join(', ')})`,'at:'+att[0][0]]);
+  const r=rafale(E);if(r)A.push(['ko',`⚡ ${RAFALE.n} validations E ou plus en moins de ${RAFALE.min} min (${r}) : à vérifier`,'jours']);
+  const t=E.recu||E.maj;if(!t)A.push(['ko','Rien reçu de sa tablette','syn']);else if(Date.now()-t>7*864e5)A.push(['mi',`Dernière fiche reçue le ${dateFr(t)} (plus d’une semaine)`,'jours']);
+  if(!E.quiz&&E.st!=='disp')A.push(['mi','Quiz sécurité pas encore réussi (niveaux ⚠️ bloqués sur la tablette)','syn']);
+  if(E.obj&&etat(E,E.obj.k)!=='p')A.push(['mi',`Objectif du ${dateFr(E.obj.t)} (atelier ${E.obj.k[0]} niveau ${E.obj.k[1]}) pas encore validé P`,'at:'+E.obj.k[0]]);
+  const vide=AT.filter(a=>!NIVS.some(n=>E.v[a.n+n]));if(vide.length&&E.st!=='disp')A.push(['mi',`Atelier${vide.length>1?'s':''} jamais travaillé${vide.length>1?'s':''} : ${vide.map(a=>a.n+' '+a.court).join(', ')}`,'at:'+vide[0].n]);
+  return A.sort((a,b)=>(a[0]==='ko'?0:1)-(b[0]==='ko'?0:1))}
+function gObsDe(E,c){const nc=norm(E.nom),p=norm(prenom(E.nom)),L=[];elevesClasse(c).forEach(x=>{if(x.E===E)return;Object.entries(x.E.v).forEach(([k,v])=>{if(v.e&&v.par&&(norm(v.par)===nc||norm(v.par)===p))L.push({x,k,v})})});return L.sort((a,b)=>b.v.e-a.v.e)}
+function gMoy(c){const L=elevesClasse(c).filter(x=>!x.horsListe&&x.E.st!=='disp');if(L.length<2)return {};const N=L.map(x=>note(x.E,c)),m=a=>{a=a.filter(v=>v!=null);return a.length?a.reduce((s,v)=>s+v,0)/a.length:null};
+  return {tot:m(N.map(n=>n.total)),items:m(N.map(n=>n.items)),part:m(N.map(n=>n.part)),obs:m(L.map(x=>observations(x.E,c)))}}
 function vEleve(k){
   const E=DB.el[k]||(()=>{const [c]=k.split('|');const x=elevesClasse(DB.classe).find(y=>y.k===k);return x?eleve(x.E.classe||DB.classe,x.nom):null})();
   if(!E){DB.eleve=null;return vTableau()}
-  const N=note(E,E.classe||DB.classe),obs=observations(E,E.classe||DB.classe);
-  return `<button class="retour" type="button" data-act="eleve" data-v="">‹ Classe</button><h2>${esc(E.nom)}</h2><p class="small muted">${esc(E.classe)} · touchez une case pour valider ou retirer P (validation professeur).</p>
-  <section class="carte note-carte"><div class="rangee" style="justify-content:space-between"><b style="font:800 30px var(--d)">${fmt(N.total)} / 20</b><span>Items ${fmt(N.items)}/16 · Participation ${fmt(N.part)}/4</span></div>
-   ${rafale(E)?`<p class="alerte">⚡ ${RAFALE.n} validations E ou plus en moins de ${RAFALE.min} min (${esc(rafale(E))}) : à vérifier.</p>`:''}
-   <div style="margin:10px 0"><span class="small"><b>Statut</b></span><div class="rangee">${[['','Apte'],['ip','Inapte partiel'],['disp','Dispensé du cycle']].map(([s,l])=>`<button type="button" class="bt mini ${(E.st||'')===s?'act':''}" data-act="statut" data-v="${s}" data-e="${esc(k)}">${l}</button>`).join('')}</div>
-   ${E.st==='ip'?`<p class="small muted">Ateliers <b>non évalués</b> (certificat d’inaptitude partielle). La note sur 16 se calcule sur les autres ateliers ; la participation compte comme d’habitude (observer, parer, conseiller).</p><div class="rangee">${GYM.ateliers.map(a=>`<label class="coche" style="margin:0"><input type="checkbox" data-excl="${a.n}" data-e="${esc(k)}" ${(E.excl||[]).includes(a.n)?'checked':''}> ${a.n} · ${esc(a.court)}</label>`).join('')}</div>`:''}
-   ${E.st==='disp'?'<p class="small muted">Pas de note : « Disp » dans l’export CSV et dans les notes pour Pronote.</p>':''}</div>
-   <label class="small"><b>Participation /4</b> — observations justes (E confirmés par votre P) : <b>${obs}</b> (l’appli propose ${fmt(partAuto(obs))})</label>
-   <div class="rangee">${[0,1,2,3,4].map(p=>`<button type="button" class="bt mini ${E.part===p?'act':''}" data-act="part" data-v="${p}" data-e="${esc(k)}">${p}</button>`).join('')}<button type="button" class="bt mini ${E.part==null?'act':''}" data-act="part" data-v="" data-e="${esc(k)}">Auto</button></div>
-   ${E.obj?`<p class="small">🎯 Dernier objectif du jour (${dateFr(E.obj.t)}) : <b>atelier ${E.obj.k[0]} niveau ${E.obj.k[1]}</b> · ${esc((niveauDe(E.obj.k)||{}).nom||'')}</p>`:''}
-   ${E.ench&&E.ench.length?`<p class="small">🧩 Enchaînement : ${E.ench.map(p=>esc(nomPiece(p))).join(' → ')}</p>`:''}
-   <p class="small">${E.quiz?'🛡️ Quiz sécurité réussi':'🛡️ Quiz sécurité pas encore réussi (niveaux ⚠️ bloqués sur la tablette)'}</p>
-   ${courbe(E,E.classe||DB.classe)}
-   <div class="rangee"><button class="bt mini" type="button" data-act="imprimer">🖨 Imprimer la fiche</button></div>
-  </section>
-  ${GYM.ateliers.map(a=>`<section class="atelier" ${st(a.n)}><header><span class="n">${a.n}</span><b>${esc(a.nom)}</b></header>
-   ${a.niv.map(n=>{const kk=a.n+n.n,v=E.v[kk]||{},s=etat(E,kk);return `<div class="niv" style="cursor:default"><span class="L L${n.n}">${n.n}</span><span><span class="nom">${esc(n.nom)}</span><div class="crit">${v.e?'E '+dateFr(v.e)+(v.par?' par '+esc(v.par):''):''}${v.p?' · P '+dateFr(v.p):''}${v.deb?' · ouvert par le prof':''}</div></span>
-     <span class="ep"><span class="${s?'e v':''}">E</span><button class="bt mini ${s==='p'?'ok':''}" type="button" data-act="togP" data-v="${kk}" data-e="${esc(k)}" style="min-width:56px">${s==='p'?'P ✔':'P'}</button></span></div>`}).join('')}</section>`).join('')}`;
+  const c=E.classe||DB.classe,N=note(E,c),obs=observations(E,c),A=gAverif(E,c),MC=gMoy(c),O=gObsDe(E,c);
+  const L=elevesClasse(DB.classe),i=L.findIndex(x=>x.k===k),prec=i>0?L[i-1]:null,suiv=i>=0&&i<L.length-1?L[i+1]:null;
+  const T=['syn','ateliers','jours','obs','note'].includes(DB.gT)?DB.gT:'syn',AA=GYM.ateliers.some(a=>a.n===+DB.gA)?+DB.gA:1;
+  const cl=v=>v==null?'':`<small class="cls">classe ${fmt(v)}</small>`;
+  const it=(lab,val,h,m)=>`<div class="fit ${h||''}"><span>${lab}</span><b>${val}${m||''}</b></div>`;
+  const hr=r=>r==null?'':r>=.8?'h3':r>.5?'h2':r>=.4?'h1':'h0';
+  const tab=(id,t,b)=>`<button type="button" class="${T===id?'ici':''}" data-gt="${id}">${t}${b?` <span class="badge">${b}</span>`:''}</button>`;
+  const att=GYM.ateliers.reduce((s,a)=>s+NIVS.filter(n=>etat(E,a.n+n)==='e').length,0);
+  /* jour par jour */
+  const J={},add=(t,h)=>{if(!t)return;const d=new Date(t);d.setHours(0,0,0,0);(J[d.getTime()]=J[d.getTime()]||[]).push(h)};
+  GYM.ateliers.forEach(a=>NIVS.forEach(n=>{const v=E.v[a.n+n];if(!v)return;const nv=(niveauDe(a.n+n)||{}).nom||'';
+    if(v.e)add(v.e,`<span class="tg">E</span> <b>${a.n}${n}</b> ${esc(nv)}${v.par?` <small class="muted">par ${esc(v.par)}</small>`:''}`);
+    if(v.p)add(v.p,`<span class="tg ok">P</span> <b>${a.n}${n}</b> ${esc(nv)} <small class="muted">validé par vous</small>`)}));
+  O.forEach(o=>add(o.v.e,`<span class="tg">👀</span> a validé E de <b>${esc(prenom(o.x.nom))}</b> · ${o.k} ${esc((niveauDe(o.k)||{}).nom||'')}${o.v.p?' <span class="tg ok">confirmé P</span>':''}`));
+  if(E.obj)add(E.obj.t,`<span class="tg mi">🎯</span> objectif du jour : atelier ${E.obj.k[0]} niveau ${E.obj.k[1]} · ${esc((niveauDe(E.obj.k)||{}).nom||'')}`);
+  const jours=Object.keys(J).map(Number).sort((a,b)=>b-a);
+  const rates=E.rate||{};
+  return `<div class="rangee noprint fnav"><button class="bt" type="button" data-act="eleve" data-v="">‹ Classe</button>${prec?`<button class="bt" type="button" data-act="eleve" data-v="${esc(prec.k)}">‹ ${esc(prenom(prec.nom))}</button>`:''}${suiv?`<button class="bt" type="button" data-act="eleve" data-v="${esc(suiv.k)}">${esc(prenom(suiv.nom))} ›</button>`:''}<button class="bt" type="button" data-act="imprimer">🖨 Imprimer (A4)</button></div>
+  <div class="gfiche t-${T}">
+  <section class="carte"><div class="fhead"><h2>${esc(E.nom)}</h2><span>${esc(E.classe)} · ${N.disp?'dispensé(e)':fmt(N.total)+' / 20'}${E.st==='ip'?' · inapte partiel':''}${E.recu||E.maj?' · reçu le '+dateFr(E.recu||E.maj):''}</span></div>
+   <div class="ftabs noprint">${tab('syn','📋 Synthèse',A.length||'')}${tab('ateliers','🤸 Ateliers',att||'')}${tab('jours','📅 Jour par jour')}${tab('obs','🤝 Observations')}${tab('note','📝 Note')}</div></section>
+
+  <div class="gpane p-syn">
+   <section class="carte averif ${A.length?'':'rien'}"><h3>${A.length?'⚠️ À vérifier ('+A.length+')':'✓ Rien à signaler'}</h3>
+    ${A.map(([cc,t,go])=>`<button type="button" class="av ${cc}" data-ggo="${esc(go)}"><span>${esc(t)}</span><b class="noprint">›</b></button>`).join('')}</section>
+   <section class="carte"><h3>Meilleur niveau par atelier</h3><div class="g6">${GYM.ateliers.map(a=>{const p=meilleur(E,a.n,'p'),e=meilleur(E,a.n,'e'),ex=E.st==='ip'&&(E.excl||[]).includes(a.n);
+     return `<button type="button" class="g6c" ${st(a.n)} data-ga="${a.n}"><span class="g6n">${a.n} · ${esc(a.court)}</span>${ex?'<span class="muted small">non évalué</span>':p?`<span class="L L${p}">${p}</span>`:'<span class="L g6v">–</span>'}${e&&e!==p&&!ex?`<span class="eseul"><span class="L L${e}">${e}</span><small>E</small></span>`:''}</button>`}).join('')}</div>
+    <p class="small muted">Grande lettre : meilleur niveau validé P · petite lettre en pointillés : niveau plus haut validé E par un camarade, à confirmer. Touchez un atelier pour l'ouvrir.</p></section>
+   <section class="carte"><div class="fblocs">
+    <div class="fbloc"><h3>📝 Note</h3><div class="fitems">${it('Note',N.disp?'Disp':fmt(N.total)+' / 20',N.disp?'':hr(N.total/20),cl(MC.tot))}${it('Items',N.disp?'–':fmt(N.items)+' / 16',N.disp?'':hr(N.items/16),cl(MC.items))}${it('Participation',N.disp?'–':fmt(N.part)+' / 4'+(N.partAuto?' (auto)':''),N.disp?'':hr(N.part/4),cl(MC.part))}</div></div>
+    <div class="fbloc"><h3>🤝 Observer · parer</h3><div class="fitems">${it('Observations justes',obs,hr(obs/Math.max(1,bareme().cible)),cl(MC.obs))}${it('Validations E faites',O.length)}${it('Confirmées P',O.filter(o=>o.v.p).length,O.length?hr(O.filter(o=>o.v.p).length/O.length):'')}</div></div>
+    <div class="fbloc"><h3>🛡️ Sécurité · projet</h3><div class="fitems">${it('Quiz sécurité',E.quiz?'réussi':'pas encore',E.quiz?'h3':'h0')}${it('Objectif du jour',E.obj?`${E.obj.k[0]} niv. ${E.obj.k[1]}`:'–',E.obj?etat(E,E.obj.k)==='p'?'h3':'h1':'')}${it('Enchaînement',E.ench&&E.ench.length?E.ench.length+' éléments':'–')}</div></div>
+   </div>${courbe(E,c)}</section>
+  </div>
+
+  <div class="gpane p-ateliers">
+   <section class="carte"><div class="ga-l">${GYM.ateliers.map(a=>`<button type="button" class="ga-b ${a.n===AA?'ici':''}" ${st(a.n)} data-ga="${a.n}">${a.n}<small>${esc(a.court)}</small>${NIVS.some(n=>etat(E,a.n+n)==='e')?'<i>E</i>':''}</button>`).join('')}</div>
+    <p class="small muted">Touchez P pour valider ou retirer (validation professeur).</p>
+    ${GYM.ateliers.map(a=>`<div class="ga-p ${a.n===AA?'ici':''}" data-gp="${a.n}"><section class="atelier" ${st(a.n)}><header><span class="n">${a.n}</span><b>${esc(a.nom)}</b></header>
+     ${a.niv.map(n=>{const kk=a.n+n.n,v=E.v[kk]||{},s=etat(E,kk),r=rates[kk];return `<div class="niv" style="cursor:default"><span class="L L${n.n}">${n.n}</span><span><span class="nom">${esc(n.nom)}</span><div class="crit">${v.e?'E '+dateFr(v.e)+(v.par?' par '+esc(v.par):''):''}${v.p?' · P '+dateFr(v.p):''}${v.deb?' · ouvert par le prof':''}${r&&r.some(Boolean)?` · <span class="kot">❌ ratés : ${[n.crit[0],n.crit[1],'1er coup','réception'].map((l,j)=>r[j]?esc(l)+' ×'+r[j]:'').filter(Boolean).join(', ')}</span>`:''}</div></span>
+      <span class="ep"><span class="${s?'e v':''}">E</span><button class="bt mini ${s==='p'?'ok':''}" type="button" data-act="togP" data-v="${kk}" data-e="${esc(k)}" style="min-width:56px">${s==='p'?'P ✔':'P'}</button></span></div>`}).join('')}</section></div>`).join('')}</section>
+  </div>
+
+  <div class="gpane p-jours"><section class="carte"><h3>Jour par jour <span class="small muted">· du plus récent au plus ancien</span></h3>
+   ${jours.length?jours.map(j=>`<div class="jr"><div class="jr-d">${new Date(j).toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'})}</div><div class="jr-l">${J[j].map(h=>`<div>${h}</div>`).join('')}</div></div>`).join(''):'<p class="muted">Rien reçu pour l’instant.</p>'}
+   <p class="small muted">E : validé par un camarade sur la tablette · P : validé par vous · 👀 : ses validations pour les autres · 🎯 : objectif du jour.</p></section></div>
+
+  <div class="gpane p-obs"><section class="carte"><h3>Ses observations pour les camarades <span class="small muted">(${O.length})</span></h3>
+   <p>Observations justes (E confirmés ensuite par votre P) : <b>${obs}</b> · l’appli propose <b>${fmt(partAuto(obs))} / 4</b> en participation.</p>
+   ${O.length?`<div class="tbw"><table class="tab-o"><tr><th>Date</th><th>Camarade</th><th>Niveau</th><th>Votre P</th></tr>${O.map(o=>`<tr><td>${dateFr(o.v.e)}</td><td>${esc(o.x.nom)}</td><td><span class="L L${o.k[1]}" style="width:28px;height:28px;font-size:16px">${o.k[1]}</span> ${o.k[0]} · ${esc((niveauDe(o.k)||{}).nom||'')}</td><td>${o.v.p?'<span class="tg ok">confirmé</span>':'<span class="tg mi">en attente</span>'}</td></tr>`).join('')}</table></div>`:'<p class="muted">Aucune validation faite pour un camarade.</p>'}</section></div>
+
+  <div class="gpane p-note">
+   <section class="carte note-carte"><div class="rangee" style="justify-content:space-between"><b style="font:800 30px var(--d)">${N.disp?'Disp':fmt(N.total)+' / 20'}</b><span>Items ${fmt(N.items)}/16 · Participation ${fmt(N.part)}/4</span></div>
+    <div style="margin:10px 0"><span class="small"><b>Statut</b></span><div class="rangee">${[['','Apte'],['ip','Inapte partiel'],['disp','Dispensé du cycle']].map(([s,l])=>`<button type="button" class="bt mini ${(E.st||'')===s?'act':''}" data-act="statut" data-v="${s}" data-e="${esc(k)}">${l}</button>`).join('')}</div>
+    ${E.st==='ip'?`<p class="small muted">Ateliers <b>non évalués</b> (certificat d’inaptitude partielle). La note sur 16 se calcule sur les autres ateliers ; la participation compte comme d’habitude (observer, parer, conseiller).</p><div class="rangee">${GYM.ateliers.map(a=>`<label class="coche" style="margin:0"><input type="checkbox" data-excl="${a.n}" data-e="${esc(k)}" ${(E.excl||[]).includes(a.n)?'checked':''}> ${a.n} · ${esc(a.court)}</label>`).join('')}</div>`:''}
+    ${E.st==='disp'?'<p class="small muted">Pas de note : « Disp » dans l’export CSV et dans les notes pour Pronote.</p>':''}</div>
+    <label class="small"><b>Participation /4</b> — observations justes (E confirmés par votre P) : <b>${obs}</b> (l’appli propose ${fmt(partAuto(obs))})</label>
+    <div class="rangee">${[0,1,2,3,4].map(p=>`<button type="button" class="bt mini ${E.part===p?'act':''}" data-act="part" data-v="${p}" data-e="${esc(k)}">${p}</button>`).join('')}<button type="button" class="bt mini ${E.part==null?'act':''}" data-act="part" data-v="" data-e="${esc(k)}">Auto</button></div>
+    ${E.ench&&E.ench.length?`<p class="small">🧩 Enchaînement : ${E.ench.map(p=>esc(nomPiece(p))).join(' → ')}</p>`:''}
+    <div class="rangee"><button class="bt mini" type="button" data-act="imprimer">🖨 Imprimer la fiche</button></div></section>
+  </div></div>`;
 }
+/* onglets et ateliers de la fiche : bascule sans recharger */
+document.addEventListener('click',ev=>{const o=document.querySelector('.gfiche');if(!o)return;
+  const t=ev.target.closest('[data-gt]'),a=ev.target.closest('[data-ga]'),g=ev.target.closest('[data-ggo]');if(!t&&!a&&!g)return;
+  const ong=id=>{DB.gT=id;o.className='gfiche t-'+id;o.querySelectorAll('[data-gt]').forEach(b=>b.classList.toggle('ici',b.dataset.gt===id))};
+  const at=n=>{DB.gA=+n;ong('ateliers');o.querySelectorAll('.ga-b').forEach(b=>b.classList.toggle('ici',b.dataset.ga==n));o.querySelectorAll('.ga-p').forEach(p=>p.classList.toggle('ici',p.dataset.gp==n))};
+  if(t)ong(t.dataset.gt);else if(a)at(a.dataset.ga);else{const v=g.dataset.ggo;if(v.startsWith('at:'))at(v.slice(3));else ong(v)}
+  o.querySelector('.ftabs').scrollIntoView({behavior:'smooth',block:'start'})});
 function aValider(c){const out=[];elevesClasse(c).forEach(x=>Object.entries(x.E.v).forEach(([k,v])=>{if(v.e&&!v.p)out.push({x,k,v})}));return out.sort((a,b)=>a.k.localeCompare(b.k)||triNom(a.x.nom,b.x.nom))}
 function nbAValider(){return DB.classe?aValider(DB.classe).length:0}
 function vValider(){
