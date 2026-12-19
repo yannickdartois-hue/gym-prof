@@ -25,6 +25,7 @@ function charger(){try{const o=JSON.parse(localStorage.getItem(CLEP));if(o&&o.el
 let DB=charger();
 function sauver(){if(DEMO)return;try{localStorage.setItem(CLEP,JSON.stringify(DB))}catch(e){alert('Mémoire pleine : exportez une sauvegarde.')}}
 const cle=(c,n)=>norm(c)+'|'+norm(n);
+const MAIN='✏️ prof (à la main)';
 function journal(t){DB.journal.unshift(new Date().toLocaleString('fr-FR')+' · '+t);DB.journal=DB.journal.slice(0,60)}
 function eleve(c,n){const k=cle(c,n);return DB.el[k]||(DB.el[k]={nom:n,classe:c,v:{},maj:0})}
 const etat=(E,k)=>{const v=E.v[k];return v&&v.p?'p':v&&v.e?'e':''};
@@ -530,10 +531,10 @@ function vEleve(k){
 
   <div class="gpane p-ateliers">
    <section class="carte"><div class="ga-l">${GYM.ateliers.map(a=>`<button type="button" class="ga-b ${a.n===AA?'ici':''}" ${st(a.n)} data-ga="${a.n}">${a.n}<small>${esc(a.court)}</small>${NIVS.some(n=>etat(E,a.n+n)==='e')?'<i>E</i>':''}</button>`).join('')}</div>
-    <p class="small muted">Touchez P pour valider ou retirer (validation professeur).</p>
+    <p class="small muted">Touchez <b>P</b> pour valider ou retirer (validation professeur). Élève sans téléphone : touchez <b>E</b> pour noter à la main une réussite (✏️ saisi par le prof).</p>
     ${GYM.ateliers.map(a=>`<div class="ga-p ${a.n===AA?'ici':''}" data-gp="${a.n}"><section class="atelier" ${st(a.n)}><header><span class="n">${a.n}</span><b>${esc(a.nom)}</b></header>
      ${a.niv.map(n=>{const kk=a.n+n.n,v=E.v[kk]||{},s=etat(E,kk),r=rates[kk];return `<div class="niv" style="cursor:default"><span class="L L${n.n}">${n.n}</span><span><span class="nom">${esc(n.nom)}</span><div class="crit">${v.e?'E '+dateFr(v.e)+(v.par?' par '+esc(v.par):''):''}${v.p?' · P '+dateFr(v.p):''}${v.deb?' · ouvert par le prof':''}${r&&r.some(Boolean)?` · <span class="kot">❌ ratés : ${[n.crit[0],n.crit[1],'1er coup','réception'].map((l,j)=>r[j]?esc(l)+' ×'+r[j]:'').filter(Boolean).join(', ')}</span>`:''}</div></span>
-      <span class="ep"><span class="${s?'e v':''}">E</span><button class="bt mini ${s==='p'?'ok':''}" type="button" data-act="togP" data-v="${kk}" data-e="${esc(k)}" style="min-width:56px">${s==='p'?'P ✔':'P'}</button></span></div>`}).join('')}</section></div>`).join('')}</section>
+      <span class="ep"><button type="button" class="eb ${s?'e v':''}" data-act="togE" data-v="${kk}" data-e="${esc(k)}" title="Réussite notée à la main (élève sans téléphone)">E</button><button class="bt mini ${s==='p'?'ok':''}" type="button" data-act="togP" data-v="${kk}" data-e="${esc(k)}" style="min-width:56px">${s==='p'?'P ✔':'P'}</button></span></div>`}).join('')}</section></div>`).join('')}</section>
   </div>
 
   <div class="gpane p-jours"><section class="carte"><h3>Jour par jour <span class="small muted">· du plus récent au plus ancien</span></h3>
@@ -617,6 +618,12 @@ document.addEventListener('click',async ev=>{
     case 'classe':DB.classe=v;DB.eleve=null;sauver();rendre();break;
     case 'clcoller':importerListe([],($('#cl-txt').value||''),($('#cl-nom').value||'').trim());break;
     case 'eleve':DB.eleve=v||null;rendre();scrollTo(0,0);break;
+    /* 19/12/2026 : saisie à la main d'une réussite E pour un élève sans téléphone */
+    case 'togE':{const E=DB.el[b.dataset.e]||(()=>{const x=elevesClasse(DB.classe).find(y=>y.k===b.dataset.e);return eleve(DB.classe,x.nom)})();
+      const w=E.v[v]=E.v[v]||{};
+      if(w.e){if(w.p)return alert('Ce niveau est validé P : retirez d’abord le P.');if(!confirm(w.par===MAIN?'Retirer cette réussite notée à la main ?':'Cette réussite vient du téléphone de l’élève. La retirer quand même ?'))return;delete w.e;delete w.par}
+      else{w.e=Date.now();w.par=MAIN;journal('✏️ '+E.nom+' : '+v+' réussi, noté à la main')}
+      if(!w.e&&!w.p&&!w.deb)delete E.v[v];E.maj=Math.max(E.maj||0,Date.now());sauver();rendre();break}
     case 'togP':{const E=DB.el[b.dataset.e]||(()=>{const x=elevesClasse(DB.classe).find(y=>y.k===b.dataset.e);return eleve(DB.classe,x.nom)})();
       const w=E.v[v]=E.v[v]||{};if(w.p){if(!confirm('Retirer la validation P ?'))return;delete w.p;delete w.pp}else{w.p=Date.now();w.pp=1;if(!w.e)w.e=w.p}
       if(!w.e&&!w.p&&!w.deb)delete E.v[v];sauver();rendre();break}
